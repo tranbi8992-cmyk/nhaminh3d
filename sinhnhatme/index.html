@@ -494,8 +494,8 @@ const cf=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.
 /* Giai điệu (chỉ nốt nhạc) phát bằng WebAudio */
 let AC=null;const unlock=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}};['pointerdown','keydown'].forEach(e=>addEventListener(e,unlock,{passive:true}));
 const MEL=[[293.66,.75],[293.66,.25],[329.63,1],[293.66,1],[392,1],[369.99,2],[293.66,.75],[293.66,.25],[329.63,1],[293.66,1],[440,1],[392,2],[293.66,.75],[293.66,.25],[587.33,1],[493.88,1],[392,1],[369.99,1],[329.63,1],[523.25,.75],[523.25,.25],[493.88,1],[392,1],[440,1],[392,2]];
-let songEndsAt=0;
-function play(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const run=()=>{let t=AC.currentTime+.08;MEL.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.035);g.gain.setValueAtTime(.16,t+d*.42);g.gain.exponentialRampToValueAtTime(.0001,t+d*.5);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d*.5);t+=d*.5});songEndsAt=t};if(AC.state==='suspended')AC.resume().then(run).catch(()=>say('Không thể bật âm thanh.'));else run()}catch(e){say('Thiết bị chưa hỗ trợ phát nhạc.')}}
+let songEndsAt=0,songWallEnd=0;
+function play(){songWallEnd=performance.now()+10000;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const run=()=>{let t=AC.currentTime+.08;MEL.forEach(([f,dd])=>{const d=dd*5/6,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.035);g.gain.setValueAtTime(.16,t+d*.42);g.gain.exponentialRampToValueAtTime(.0001,t+d*.5);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d*.5);t+=d*.5});songEndsAt=t;songWallEnd=performance.now()+10000};if(AC.state==='suspended')AC.resume().then(run).catch(()=>say('Không thể bật âm thanh.'));else run()}catch(e){say('Thiết bị chưa hỗ trợ phát nhạc.')}}
 let st=-1,T=0,lock=0;
 const face=(c,x,z)=>{c.m.rotation.y=Math.atan2(x-c.m.position.x,z-c.m.position.z)};
 function start(){lock=1;st=0;T=0;
@@ -505,7 +505,7 @@ function start(){lock=1;st=0;T=0;
  fl.forEach(f=>f.visible=true);[bB,bK,bM].forEach(b=>b.userData.set(''));select(1);tg.set(6.5,1.2,12);doorD.f=0;gateD.f=0;
  goTo(me,{x:0,z:3.9,l:0});say('Mẹ đi làm về, đang đứng trước cửa nhà…')}
 const _tk=tick;tick=function(dt){_tk(dt);bd(dt)};
-function bd(dt){if(st<0)return;T+=dt;const now=performance.now()/1000,mp=me.m.position,vis=zone(sel.m.position)!=3;grp.visible=vis;
+function bd(dt){if(st<0)return;T+=dt;const now=performance.now()/1000,mp=me.m.position,vis=zone(sel.m.position)!=3;grp.visible=vis;if(st>=3&&songWallEnd&&performance.now()>=songWallEnd){st=-1;lock=0;chars.forEach(c=>{c.act=null;c.pend=null;c.board=0;c.bboard=null;c.path=[];c.idle=0;c.wait=0;c.m.rotation.x=0;c.m.rotation.z=0});[bB,bK,bM].forEach(b=>b.userData.set(''));cf.forEach(o=>o.m.visible=false);notes.forEach(n=>n.visible=false);select(1);say('Hết nhạc rồi! Chạm nhân vật để chọn, rồi chạm vị trí sàn để di chuyển.');return}
  if(st==0&&!me.path.length){st=1;T=0;doorD.f=1;say('Mẹ mở cửa…')}
  else if(st==1){me.m.userData.arms.forEach(a=>a.rotation.x=-1.1);if(T>.9){st=2;me.path=[V(0,0,2.2),V(.2,0,1)]}}
  else if(st==2&&mp.z<2.3){st=3;T=0;doorD.f=0;face(ba,0,2);face(be,0,2);bK.userData.set('🎶 Chúc mừng sinh nhật mẹ! 🎶');bB.userData.set('🎉 Chúc mừng sinh nhật em!');play();say('Bất ngờ! 🎉')}
