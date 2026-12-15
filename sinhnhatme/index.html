@@ -507,8 +507,8 @@ function start(){lock=1;st=0;T=0;
 const _tk=tick;tick=function(dt){_tk(dt);bd(dt)};
 function bd(dt){if(st<0)return;T+=dt;const now=performance.now()/1000,mp=me.m.position,vis=zone(sel.m.position)!=3;grp.visible=vis;if(st>=3&&songWallEnd&&performance.now()>=songWallEnd){st=-1;lock=0;chars.forEach(c=>{c.act=null;c.pend=null;c.board=0;c.bboard=null;c.path=[];c.idle=0;c.wait=0;c.m.rotation.x=0;c.m.rotation.z=0});[bB,bK,bM].forEach(b=>b.userData.set(''));cf.forEach(o=>o.m.visible=false);notes.forEach(n=>n.visible=false);select(1);say('Hết nhạc rồi! Chạm nhân vật để chọn, rồi chạm vị trí sàn để di chuyển.');return}
  if(st==0&&!me.path.length){st=1;T=0;doorD.f=1;say('Mẹ mở cửa…')}
- else if(st==1){me.m.userData.arms.forEach(a=>a.rotation.x=-1.1);if(T>.9){st=2;me.path=[V(0,0,2.2),V(.2,0,1)]}}
- else if(st==2&&mp.z<2.3){st=3;T=0;doorD.f=0;face(ba,0,2);face(be,0,2);bK.userData.set('🎶 Chúc mừng sinh nhật mẹ! 🎶');bB.userData.set('🎉 Chúc mừng sinh nhật em!');play();say('Bất ngờ! 🎉')}
+ else if(st==1){me.m.userData.arms.forEach(a=>a.rotation.x=-1.1);if(T>.9){play();st=2;me.path=[V(0,0,2.2),V(.2,0,1)]}}
+ else if(st==2&&mp.z<2.3){st=3;T=0;doorD.f=0;face(ba,0,2);face(be,0,2);bK.userData.set('🎶 Chúc mừng sinh nhật mẹ! 🎶');bB.userData.set('🎉 Chúc mừng sinh nhật em!');say('Bất ngờ! 🎉')}
  else if(st==3){if(!me.path.length)face(me,TB[0],TB[1]);if(T>2)bM.userData.set('Ôi, bất ngờ quá! 😍');if(T>7.5){st=4;T=0;me.path=[V(-.3,0,.6)];bK.userData.set('');bB.userData.set('')}}
  else if(st==4&&!me.path.length){st=5;T=0;face(me,TB[0],TB[1]);bM.userData.set('Mẹ ước rồi, thổi nến nào…')}
  else if(st==5){if(T>1&&fl[0].visible){fl.forEach(f=>f.visible=false);bM.userData.set('Cảm ơn cả nhà ❤️');bK.userData.set('Con yêu mẹ! ❤️');bB.userData.set('Chúc em luôn vui!')}
